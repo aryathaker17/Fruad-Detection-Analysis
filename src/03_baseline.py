@@ -93,12 +93,7 @@ def make_features(df: pd.DataFrame) -> pd.DataFrame:
     """
     Derive model inputs from raw columns.
 
-    Every transform here is ROW-WISE: one row's value depends only on that
-    row, so computing them before splitting leaks nothing. Anything that
-    learns from a COLLECTION of rows - a mean, a standard deviation, a
-    category vocabulary - lives in the Pipeline instead and is refit on the
-    training rows of every fold. Same principle as the project's rule that
-    resampling happens inside training folds only.
+    
     """
     out = pd.DataFrame(index=df.index)
     out["amt"] = df["amt"]
@@ -128,9 +123,7 @@ def make_features(df: pd.DataFrame) -> pd.DataFrame:
 def build_pipeline() -> Pipeline:
     """
     Preprocessing + model as ONE object, so fit() learns the scaler's mean and
-    the encoder's vocabulary from TRAINING rows only. Scaling the whole dataset
-    once before the loop would let every fold's "unseen" test rows contribute
-    to the numbers the model trained on.
+    the encoder's vocabulary from TRAINING rows only. 
     """
     preprocess = ColumnTransformer([
         ("num", StandardScaler(), NUMERIC_FEATURES),

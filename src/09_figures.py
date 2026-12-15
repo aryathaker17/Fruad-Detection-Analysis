@@ -1,7 +1,7 @@
 """
 09_figures.py - FIN 611 fraud detection research project
 
-Builds the five figures for the paper from the saved JSON tables and the
+Builds the five figures from the saved JSON tables and the
 processed sample. Nothing is recomputed from the models: every number
 plotted here was produced by 05_cost.py, 07_h2_test.py or 08_rq3_spread.py
 and is read back off disk, so the figures cannot drift from the tables.

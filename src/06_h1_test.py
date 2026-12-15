@@ -57,24 +57,6 @@ THE EXACT ZEROS - READ THIS BEFORE QUOTING ANY p-VALUE
   "pratt" variant, which keeps the zeros in the ranking, so you can see
   whether the choice moves the conclusion.
 
-A LIMITATION YOU MUST STATE IN THE PAPER
-
-  The signed-rank test assumes the 15 observations are independent. They
-  are not. The outer design is RepeatedStratifiedKFold(5 x 3): within one
-  repeat the 5 folds partition the data and are genuinely disjoint, but the
-  3 repeats re-use the same rows in different arrangements, so every
-  transaction contributes to 3 of the 15 held-out folds.
-
-  The practical effect is that the true information content is closer to 5
-  independent folds than 15, so these p-values are ANTI-CONSERVATIVE -
-  smaller than they should be. Treat them as indicative, not exact, and say
-  so. The honest headline is the effect size (median and mean regret in
-  dollars), which the resampling does not bias; the p-value is a secondary
-  check on sign consistency.
-
-  Five fees means five tests, so the script also prints Holm-Bonferroni
-  adjusted p-values for the family. Report the adjusted column if you want
-  to claim significance "across fees" rather than at one chosen fee.
 
 Run from anywhere:  python src/06_h1_test.py
 """

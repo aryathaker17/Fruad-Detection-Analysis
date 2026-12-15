@@ -75,11 +75,8 @@ def gini_coefficient(values: np.ndarray) -> float:
 
       That question matters for this project specifically. If loss is highly
       concentrated, a model that catches most *incidents* can still miss most
-      of the *money* - which is the gap between ML metrics and financial cost
-      that your paper is about.
-
-    CAREFUL - three unrelated things are called "Gini" and you will meet all
-    three in this project. Define which one you mean in your paper.
+      of the *money*
+    
       1. Gini COEFFICIENT (this function): inequality of a distribution.
       2. Gini IMPURITY: the node-splitting criterion in a decision tree,
          sklearn's `criterion="gini"`. Nothing to do with inequality.
@@ -113,11 +110,7 @@ def bootstrap_gini_ci(values: np.ndarray, n_boot: int = 2000,
     """
     95% confidence interval for the Gini coefficient, by bootstrapping.
 
-    WHAT BOOTSTRAPPING IS
-      Resample the data with replacement many times, recompute the statistic on
-      each resample, and read the spread of those answers. It gives an
-      uncertainty estimate without assuming the data follows any named
-      distribution.
+    
 
     WHAT THIS INTERVAL DOES AND DOES NOT COVER
       These 9,651 rows are every fraud in the dataset, so there is NO
@@ -151,18 +144,7 @@ def plot_fraud_histogram(fraud_amounts: pd.Series, out_path: Path) -> None:
     """
     Histogram of fraudulent transaction amounts.
 
-    DESIGN NOTES
-      Single series, so there is no legend: the title names what is plotted.
-      Bars use one sequential hue; the mean/median reference lines and all text
-      wear neutral ink rather than the series color, so color never carries
-      meaning on its own. Grid is horizontal-only and recessive, behind the
-      bars. Top and right spines removed - they enclose nothing.
-
-      This is a STATIC figure for a printed report, so three rules that apply
-      to on-screen charts are deliberately not used: no hover layer (paper
-      cannot hover), no dark-mode variant (print is light), and no rounded bar
-      ends (meaningless at 25-dollar bin width, and they would distort the
-      visual area that encodes the count).
+    
     """
     amounts = fraud_amounts.to_numpy(dtype=float)
     mean_amt = amounts.mean()

@@ -58,7 +58,7 @@ DROP_DIRECT_ID = [
 #     age = (trans_date_trans_time - pd.to_datetime(dob)).dt.days // 365
 DROP_PII_DATE = ["dob"]
 
-# Kept deliberately, though you may still choose to drop some later. These are
+# Kept deliberately, though may still choose to drop some later. These are
 # NOT direct identifiers - each one is a plausible model input:
 #   cc_num ....... card identifier; needed to build per-card history features
 #                  (and listed as a key column in instructions.md). Do NOT
@@ -159,7 +159,7 @@ def check_merchant_column(df: pd.DataFrame) -> None:
     # --- Check 2: embedded commas ----------------------------------------
     # Many merchant names contain commas, e.g. "fraud_Rippin, Kub and Mann".
     # The CSV quotes those fields, so a proper parser handles them - but a
-    # naive line.split(',') would shift every later column, silently
+    # line.split(',') would shift every later column, silently
     # corrupting the data. We confirm the parse was clean.
     has_comma = merchant.str.contains(",", regex=False)
     print(f"\n  merchant values containing a comma : {has_comma.sum():,} rows"
@@ -167,8 +167,7 @@ def check_merchant_column(df: pd.DataFrame) -> None:
     print(f"    distinct such merchants : "
           f"{merchant[has_comma].nunique():,} of {merchant.nunique():,}")
 
-    # Parse-integrity check: these columns are positioned AFTER merchant, so
-    # if quoting had been mishandled they would be full of garbage or nulls.
+    
     tail_cols = ["amt", "is_fraud"]
     nulls = df[tail_cols].isna().sum()
     print(f"    nulls in columns after merchant : "
@@ -234,8 +233,7 @@ def main() -> None:
     # What you buy for that is interpretability. Because the sample is
     # representative, precision, PR-AUC and predicted probabilities all mean
     # what they say, and no downstream script needs a correction factor.
-    #
-    # We only need the first piece; the remainder is discarded.
+    
     sample, _ = train_test_split(
         df,
         train_size=TARGET_ROWS,

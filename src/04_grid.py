@@ -6,13 +6,7 @@ WHAT THIS DOES
   and inside each one tunes only the MODEL's hyperparameters by nested
   cross-validation scored on average_precision (AUPRC).
 
-  The imbalance strategy is NOT in the search space. That is deliberate and it
-  is the whole design of this script. If you let a search choose between SMOTE,
-  undersampling and nothing, it reports one winner and you learn nothing about
-  the others - and the winner varies fold to fold when the candidates are
-  close, which tells you less than it appears to. Fixing the strategy per
-  condition means every strategy is measured under identical, honest
-  conditions and all of them get reported.
+  
 
 THE DESIGN
     conditions = MODELS x STRATEGIES          (reported separately)
@@ -21,14 +15,7 @@ THE DESIGN
           INNER  StratifiedKFold(3) + RandomizedSearchCV(average_precision)
                  over MODEL hyperparameters only
 
-  The inner loop never sees the outer test fold, so the outer score measures
-  the whole fit-and-tune PROCEDURE on data it has never touched. Scaling,
-  encoding and resampling all live in an imblearn Pipeline, so each inner fit
-  refits them from scratch on its own training rows.
-
-  imblearn's Pipeline, not sklearn's: it applies samplers during fit() and
-  SKIPS them at predict() time. You resample what the model learns from, never
-  what you score on.
+  
 
 OUTPUT
   results/predictions/<model>__<strategy>_r<repeat>_f<fold>.npz
@@ -37,7 +24,7 @@ OUTPUT
   the inner loop chose for that fold are in the file.
 
 Run from anywhere:  python src/04_grid.py
-Takes roughly 20 minutes on 10 cores.
+Takes roughly 20 minutes
 """
 
 import argparse

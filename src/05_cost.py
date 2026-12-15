@@ -2,24 +2,13 @@
 05_cost.py - FIN 611 fraud detection research project
 
 THE COST MODEL
-  Every transaction falls into one of four outcomes. This is what each costs:
+  Every transaction falls into one of four outcomes. 
 
-                        |  flagged for review   |  let through
-    --------------------|-----------------------|------------------
-    actually fraud      |  review fee           |  the full amount
-    actually legitimate |  review fee           |  nothing
-
-  In words: reviewing anything costs the fee, whether or not it turns out to
+  reviewing anything costs the fee, whether or not it turns out to
   be fraud. Missing a fraud costs the money that was stolen. Correctly letting
   a legitimate transaction through is free.
 
-  ASSUMPTIONS BUILT INTO THAT TABLE - state these in your paper:
-    * A flagged fraud is fully recovered, so it costs only the review fee.
-      Real recovery is partial and sometimes fails.
-    * A flagged legitimate transaction costs only the fee - no customer
-      annoyance, no abandoned purchase, no churn. In practice a false decline
-      is often far more expensive than the review itself.
-    * The fee is constant per review. Real queues have tiers.
+  
 
 UNITS
   Every dollar figure is reported PER 100,000 TRANSACTIONS. Raw fold totals
@@ -32,10 +21,7 @@ UNITS
   preserves the true fraud rate, so the sample already is a miniature of the
   population and costs scale linearly with transaction count.
 
-WHY THIS SCRIPT EXISTS
-  A threshold of 0.5 is an arbitrary inheritance from balanced classification.
-  Nothing about fraud makes it the right cutoff. This script finds the cutoff
-  that actually minimizes money lost, and shows what it costs to use 0.5.
+
 
 Run from anywhere:  python src/05_cost.py
 """
@@ -400,27 +386,7 @@ def nested_regret(conditions, names, fee):
     """
     Regret with the CONDITION CHOICE held out as well as the threshold.
 
-    The naive regret elsewhere in this script picks the F1-best and cost-best
-    condition using all 15 folds, then measures the gap between them on those
-    same 15 folds. Both the winner and the margin are therefore measured on
-    data that chose them, which flatters whichever condition happened to suit
-    this particular set of folds.
-
-    Here, for every fold in turn:
-      * the other 4 folds OF THE SAME REPEAT are the selection set - they
-        share no rows with the held-out fold, because within a repeat the 5
-        folds partition the data;
-      * on that selection set we compute each condition's F1 at 0.5 and its
-        cost at its own selection-set-derived threshold;
-      * the F1-best and cost-best conditions are chosen from those numbers;
-      * both are then scored on the held-out fold, at thresholds that also
-        came from the selection set.
-
-    Nothing about the held-out fold influenced which conditions were compared
-    or where their thresholds sat. The regret can come out NEGATIVE - meaning
-    the F1-chosen condition happened to be cheaper on that fold - which is
-    itself informative: it shows how much of the naive regret is selection
-    noise rather than a real penalty.
+    
     """
     positions = sorted({(f["repeat"], f["fold"])
                         for f in conditions[names[0]]})
@@ -478,36 +444,7 @@ def dense_sweep(conditions, names, fees):
     """
     Rank agreement and the cheapest condition, traced across a dense fee grid.
 
-    WHAT THIS ADDS OVER THE FIVE-FEE BLOCK
-      Five fees give five snapshots. They can tell you that the cost-best
-      condition differs from the F1-best one, but not WHERE the cost-best
-      condition changes hands, nor whether rho drifts smoothly with the fee
-      or jumps. Those are properties of a curve, and five points do not
-      resolve a curve. This sweep computes only the quantities needed for
-      that - the two rank correlations and the cost-best condition - and
-      deliberately skips the per-condition tables, the regret, the nested
-      regret and the leaky comparator, all of which the five-fee block
-      already reports in full.
-
-    WHAT IS NOT RECOMPUTED PER FEE, AND WHY IT MATTERS
-      Neither F1 at 0.5 nor AUPRC involves the review fee: one is scored at
-      a fixed cutoff, the other integrates over all cutoffs without pricing
-      any of them. So the F1 ranking and the AUPRC ranking are IDENTICAL at
-      every fee in the sweep, and are computed once here.
-
-      That is not just an optimisation, it is the finding. Every movement in
-      rho across these 25 fees comes from the cost ranking rearranging
-      itself. The metrics are a fixed yardstick; the money is what moves.
-      A metric that cannot respond to the review fee cannot track a cost
-      that depends on it.
-
-    COST, HOWEVER, IS RECOMPUTED PROPERLY AT EVERY FEE
-      Threshold selection stays held out exactly as score_condition does it:
-      for each fold, the cutoff is chosen on the other four folds of the
-      same repeat and scored on the fold they exclude. Within a repeat the
-      five folds partition the data, so the selection pool shares no rows
-      with the fold being graded. The sweep changes how fast this is
-      computed, never what is computed - see cost_curve.
+    
     """
     fees = [float(f) for f in fees]
 
